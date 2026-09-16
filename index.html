@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a2540" />
+  <title>Spots Almería · Surf o Windsurf</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏄</text></svg>" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Spots Almería" />
+  <style>
+    :root {
+      --bg:#f3f6fb; --card:#fff; --ink:#0a2540; --muted:#5b6b82; --line:#e2e8f2;
+      --wind:#0f8a6b; --surf:#2264d1; --both:#7b3fe4; --none:#98a2b3;
+      --shadow:0 2px 10px rgba(10,37,64,.08);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg:#0a1420; --card:#12202f; --ink:#e8eef7; --muted:#9fb0c4;
+        --line:#22344a; --shadow:0 2px 12px rgba(0,0,0,.35); }
+    }
+    * { box-sizing:border-box; }
+    html,body { margin:0; }
+    body { background:var(--bg); color:var(--ink); -webkit-font-smoothing:antialiased;
+      font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+      padding-bottom:env(safe-area-inset-bottom); }
+    .wrap { width:100%; max-width:720px; margin:0 auto; padding:0 16px; }
+    .topbar { background:linear-gradient(135deg,#0a2540,#114e8a); color:#fff;
+      padding:calc(16px + env(safe-area-inset-top)) 0 16px; }
+    .topbar h1 { margin:0; font-size:1.4rem; }
+    .topbar .sub { margin:3px 0 0; opacity:.85; font-size:.92rem; }
+    .spots { display:flex; flex-wrap:nowrap; gap:8px; overflow-x:auto; overflow-y:hidden;
+      padding:14px 4px 8px; margin:0 -4px; -webkit-overflow-scrolling:touch;
+      scroll-snap-type:x proximity; overscroll-behavior-x:contain; touch-action:pan-x; }
+    .spots::-webkit-scrollbar { height:0; display:none; }
+    .spot-btn { flex:0 0 auto; scroll-snap-align:start; border:1px solid var(--line);
+      background:var(--card); color:var(--ink); padding:8px 14px; border-radius:999px;
+      font-size:.9rem; font-weight:600; cursor:pointer; white-space:nowrap; touch-action:manipulation; }
+    .spot-btn.active { background:#114e8a; color:#fff; border-color:#114e8a; }
+    .legend { display:flex; flex-wrap:wrap; gap:8px 18px; margin:8px 0 10px;
+      font-size:.78rem; color:var(--muted); }
+    .dot { display:inline-block; width:10px; height:10px; border-radius:50%;
+      margin-right:5px; vertical-align:middle; }
+    .dot-wind { background:var(--wind); } .dot-surf { background:var(--surf); }
+    .status { padding:28px 4px; text-align:center; color:var(--muted); }
+    .status.error { color:#d64545; }
+    .days { display:grid; gap:12px; margin-top:4px; }
+    .day { background:var(--card); border:1px solid var(--line); border-left:5px solid var(--none);
+      border-radius:14px; padding:14px 16px; box-shadow:var(--shadow); cursor:pointer; }
+    .day.rec-windsurf { border-left-color:var(--wind); }
+    .day.rec-surf { border-left-color:var(--surf); }
+    .day.rec-both { border-left-color:var(--both); }
+    .day-head { display:flex; align-items:baseline; justify-content:space-between; gap:10px; }
+    .day-date { font-weight:700; font-size:1.05rem; text-transform:capitalize; }
+    .day-verdict { font-size:.76rem; font-weight:700; padding:3px 10px; border-radius:999px;
+      color:#fff; background:var(--none); white-space:nowrap; }
+    .rec-windsurf .day-verdict { background:var(--wind); }
+    .rec-surf .day-verdict { background:var(--surf); }
+    .rec-both .day-verdict { background:var(--both); }
+    .bars { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
+    .metric { background:rgba(127,127,127,.06); border-radius:10px; padding:10px; }
+    .metric-top { display:flex; justify-content:space-between; align-items:baseline;
+      font-size:.78rem; color:var(--muted); }
+    .metric-val { font-size:1.12rem; font-weight:700; margin-top:2px; }
+    .metric-val small { font-weight:500; font-size:.72rem; color:var(--muted); }
+    .gauge { height:6px; border-radius:4px; background:var(--line); margin-top:8px; overflow:hidden; }
+    .gauge > i { display:block; height:100%; border-radius:4px; }
+    .metric.wind .gauge > i { background:var(--wind); }
+    .metric.surf .gauge > i { background:var(--surf); }
+    .window { margin-top:10px; font-size:.82rem; color:var(--muted); }
+    .window strong { color:var(--ink); }
+    .pill { display:inline-block; padding:2px 9px; border-radius:999px; color:#fff;
+      font-weight:700; font-size:.78rem; }
+    .pill-wind { background:var(--wind); } .pill-surf { background:var(--surf); }
+    .chev { width:26px; height:26px; flex:0 0 auto; align-self:center; color:var(--muted);
+      transition:transform .18s ease; }
+    .day.open .chev { transform:rotate(180deg); }
+    .day-more { margin-top:12px; border-top:1px solid var(--line); padding-top:8px; }
+    .hourtbl { width:100%; border-collapse:collapse; font-size:.8rem; }
+    .hourtbl th { text-align:left; color:var(--muted); font-weight:600; padding:5px 4px; }
+    .hourtbl td { padding:6px 4px; border-top:1px solid var(--line); white-space:nowrap; }
+    .wdir .arrow { display:inline-block; margin-right:3px; color:var(--wind); font-weight:700; }
+    .hourtbl tr.good-wind td { background:rgba(15,138,107,.14); }
+    .hourtbl tr.good-surf td { background:rgba(34,100,209,.14); }
+    .hourtbl tr.good-both td { background:rgba(123,63,228,.16); }
+    .hourtbl tr.good-wind td:first-child { box-shadow:inset 3px 0 0 var(--wind); }
+    .hourtbl tr.good-surf td:first-child { box-shadow:inset 3px 0 0 var(--surf); }
+    .hourtbl tr.good-both td:first-child { box-shadow:inset 3px 0 0 var(--both); }
+    .hint { font-size:.7rem; color:var(--muted); margin:8px 0 0; }
+    .hint .hl-wind { color:var(--wind); } .hint .hl-surf { color:var(--surf); }
+    .star-wind { color:var(--wind); font-weight:700; }
+    .star-surf { color:var(--surf); font-weight:700; }
+    .refresh { display:block; width:100%; margin:18px 0 6px; padding:12px; background:var(--card);
+      color:var(--ink); border:1px solid var(--line); border-radius:12px; font-size:.95rem;
+      font-weight:600; cursor:pointer; }
+    .refresh:active { transform:scale(.99); }
+    .credit { text-align:center; font-size:.72rem; color:var(--muted); margin:14px 0 24px; }
+    .credit a { color:inherit; }
+    .webcam { display:flex; align-items:center; gap:11px; margin:12px 0 0; padding:8px 10px;
+      background:rgba(127,127,127,.06); border-radius:10px;
+      color:var(--ink); text-decoration:none; transition:transform .12s ease; }
+    .webcam:active { transform:scale(.995); }
+    .webcam__thumb { position:relative; flex:0 0 auto; width:62px; height:38px;
+      border-radius:8px; overflow:hidden; background:#0a1420; }
+    .webcam__thumb img { width:100%; height:100%; object-fit:cover; display:block; }
+    .webcam__live { position:absolute; top:4px; left:4px; width:7px; height:7px; border-radius:50%;
+      background:#ff4d4f; box-shadow:0 0 0 2px rgba(0,0,0,.4); animation:cam-pulse 1.8s infinite; }
+    @keyframes cam-pulse { 0%{box-shadow:0 0 0 0 rgba(255,77,79,.6)}
+      70%{box-shadow:0 0 0 6px rgba(255,77,79,0)} 100%{box-shadow:0 0 0 0 rgba(255,77,79,0)} }
+    .webcam__txt { flex:1 1 auto; min-width:0; display:flex; flex-direction:column; line-height:1.25; }
+    .webcam__txt b { font-size:.9rem; font-weight:700; }
+    .webcam__txt small { font-size:.74rem; color:var(--muted); }
+    .webcam__arrow { flex:0 0 auto; color:var(--muted); font-size:1rem; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <h1>🏄 Spots Almería</h1>
+      <p class="sub">¿Hoy toca <strong>surf</strong> o <strong>windsurf</strong>?</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="spots" id="spots"></div>
+    <div class="legend">
+      <span><i class="dot dot-wind"></i> Windsurf = viento fuerte</span>
+      <span><i class="dot dot-surf"></i> Surf = olas + poco viento</span>
+    </div>
+    <div id="status" class="status">Cargando previsión…</div>
+    <section id="days" class="days" hidden></section>
+    <button id="refresh" class="refresh" hidden>↻ Actualizar</button>
+<p class="credit">Hecho por <a href="https://amartinez.duckdns.org/" target="_blank" rel="noopener noreferrer">Alexander Martínez Morón</a> · Datos: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a></p>
+  </main>
+
+  <script>
+  (function () {
+    "use strict";
+
+    // ---- Tus spots (edita/añade libremente) ----
+    var SPOTS = [
+      { id: "almerimar", name: "Almerimar",  lat: 36.7017, lon: -2.7897,
+        cam: { name: "Almerimar",
+               thumb: "https://cdn.skylinewebcams.com/live3051.jpg",
+               url: "https://www.skylinewebcams.com/es/webcam/espana/andalucia/almeria/almerimar.html" } },
+      { id: "zapillo",   name: "El Zapillo", lat: 36.8340, lon: -2.4640 },
+      { id: "aguadulce", name: "Aguadulce",    lat: 36.8060, lon: -2.5560 },
+      { id: "cabodegata", name: "Cabo de Gata", lat: 36.7880, lon: -2.2320 }
+    ];
+
+    var DAY_START = 8, DAY_END = 20; // franja diurna considerada
+
+    var $spots = document.getElementById("spots");
+    var $status = document.getElementById("status");
+    var $days = document.getElementById("days");
+    var $refresh = document.getElementById("refresh");
+    var camTimer = null;
+
+    function bust(url) { return url + (url.indexOf("?") < 0 ? "?" : "&") + "_=" + Date.now(); }
+
+    function webcamMarkup(cam, spotName) {
+      var name = cam.name || spotName;
+      return '<a class="webcam" target="_blank" rel="noopener noreferrer" href="' + cam.url + '">' +
+        '<span class="webcam__thumb">' +
+          '<img alt="Cámara en vivo de ' + name + '" decoding="async" referrerpolicy="no-referrer" src="' + bust(cam.thumb) + '">' +
+          '<i class="webcam__live"></i>' +
+        '</span>' +
+        '<span class="webcam__txt"><b>Cámara en vivo</b><small>' + name + ' · en directo · Skyline</small></span>' +
+        '<span class="webcam__arrow">↗</span>' +
+      '</a>';
+    }
+
+    function wireWebcam(cam) {
+      if (camTimer) { clearInterval(camTimer); camTimer = null; }
+      var a = $days.querySelector(".webcam");
+      if (!a) return;
+      var img = a.querySelector("img");
+      img.onerror = function () { this.style.visibility = "hidden"; };
+      // El enlace no debe desplegar la tabla horaria de la tarjeta.
+      a.addEventListener("click", function (e) { e.stopPropagation(); });
+      // El fotograma de Skyline se refresca cada ~18 min; repescamos cada 5.
+      camTimer = setInterval(function () {
+        if (document.hidden) return;
+        img.src = bust(cam.thumb);
+      }, 300000);
+    }
+
+    var current = localStorage.getItem("spot") || SPOTS[0].id;
+
+    function fmtKn(v) { return Math.round(v); }
+    function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+    // Puntuaciones 0-100
+    function windsurfScore(kn) {
+      // <10 flojo · 15-25 ideal · >35 excesivo
+      if (kn < 8) return kn * 3;                 // 0..24
+      if (kn <= 25) return clamp(24 + (kn - 8) * 4.2, 0, 100);
+      return clamp(100 - (kn - 25) * 4, 0, 100); // baja si es demasiado
+    }
+    function surfScore(waveH, period, windKn) {
+      if (!waveH) return 0;
+      var s = 0;
+      s += clamp((waveH - 0.4) / 1.4, 0, 1) * 55;      // altura de ola
+      s += clamp((period - 5) / 6, 0, 1) * 25;         // periodo del swell
+      s += clamp((14 - windKn) / 14, 0, 1) * 20;       // penaliza viento
+      return clamp(s, 0, 100);
+    }
+
+    function verdict(ws, ss) {
+      var okW = ws >= 55, okS = ss >= 55;
+      if (okW && okS) return { key: "both", label: "Surf y windsurf" };
+      if (ws >= ss && okW) return { key: "windsurf", label: "Windsurf 🌬️" };
+      if (okS) return { key: "surf", label: "Surf 🌊" };
+      if (ws > ss && ws >= 35) return { key: "windsurf", label: "Windsurf flojo" };
+      if (ss >= 35) return { key: "surf", label: "Surf flojo" };
+      return { key: "none", label: "Día flojo" };
+    }
+
+    function fetchSpot(spot) {
+      var base = "?latitude=" + spot.lat + "&longitude=" + spot.lon +
+                 "&timezone=Europe%2FMadrid&forecast_days=7";
+      var wind = fetch("https://api.open-meteo.com/v1/forecast" + base +
+        "&hourly=wind_speed_10m,wind_gusts_10m,wind_direction_10m&wind_speed_unit=kn")
+        .then(function (r) { if (!r.ok) throw new Error("viento"); return r.json(); });
+      var marine = fetch("https://marine-api.open-meteo.com/v1/marine" + base +
+        "&hourly=wave_height,wave_period,swell_wave_height,swell_wave_period")
+        .then(function (r) { return r.ok ? r.json() : null; }) // el mar puede no tener dato en algún punto
+        .catch(function () { return null; });
+      return Promise.all([wind, marine]);
+    }
+
+    function groupByDay(res) {
+      var w = res[0].hourly, m = res[1] && res[1].hourly;
+      var days = {};
+      for (var i = 0; i < w.time.length; i++) {
+        var t = w.time[i];
+        var date = t.slice(0, 10);
+        var hour = parseInt(t.slice(11, 13), 10);
+        if (hour < DAY_START || hour > DAY_END) continue;
+        if (!days[date]) days[date] = { date: date, rows: [] };
+        days[date].rows.push({
+          hour: hour,
+          wind: w.wind_speed_10m[i],
+          gust: w.wind_gusts_10m[i],
+          dir: w.wind_direction_10m[i],
+          waveH: m ? (m.wave_height[i] || 0) : 0,
+          period: m ? (m.swell_wave_period[i] || m.wave_period[i] || 0) : 0
+        });
+      }
+      return Object.keys(days).sort().map(function (k) { return days[k]; });
+    }
+
+    function summarize(day) {
+      var n = day.rows.length, wSum = 0, gMax = 0, hSum = 0, pSum = 0;
+      var bestW = null, bestS = null;
+      day.rows.forEach(function (r) {
+        wSum += r.wind; if (r.gust > gMax) gMax = r.gust;
+        hSum += r.waveH; pSum += r.period;
+        var ws = windsurfScore(r.wind);
+        var ss = surfScore(r.waveH, r.period, r.wind);
+        if (!bestW || ws > bestW.s) bestW = { s: ws, h: r.hour };
+        if (!bestS || ss > bestS.s) bestS = { s: ss, h: r.hour };
+      });
+      var windAvg = wSum / n, waveAvg = hSum / n, periodAvg = pSum / n;
+      return {
+        date: day.date,
+        windAvg: windAvg, gustMax: gMax, waveAvg: waveAvg, periodAvg: periodAvg,
+        ws: windsurfScore(windAvg), ss: surfScore(waveAvg, periodAvg, windAvg),
+        bestW: bestW, bestS: bestS, rows: day.rows
+      };
+    }
+
+    function dateLabel(iso) {
+      var d = new Date(iso + "T12:00:00");
+      var s = d.toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "short" });
+      var today = new Date().toISOString().slice(0, 10);
+      var tom = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
+      if (iso === today) return "Hoy · " + s;
+      if (iso === tom) return "Mañana · " + s;
+      return s;
+    }
+
+    function h(hr) { return (hr < 10 ? "0" + hr : hr) + ":00"; }
+
+    function compass(deg) {
+      var dirs = ["N", "NE", "E", "SE", "S", "SO", "O", "NO"];
+      return dirs[Math.round(deg / 45) % 8];
+    }
+
+    function detailTable(d) {
+      var rows = d.rows.map(function (r) {
+        var ws = windsurfScore(r.wind), ss = surfScore(r.waveH, r.period, r.wind);
+        var cls = "";
+        if (ws >= 55 && ss >= 55) cls = "good-both";
+        else if (ws >= 55) cls = "good-wind";
+        else if (ss >= 55) cls = "good-surf";
+        var star = "";
+        if (r.hour === d.bestW.h) star += ' <span class="star-wind">★</span>';
+        if (r.hour === d.bestS.h) star += ' <span class="star-surf">★</span>';
+        var arrow = '<span class="arrow" style="transform:rotate(' + Math.round(r.dir + 180) +
+          'deg)">↑</span>';
+        return '<tr class="' + cls + '">' +
+          '<td>' + h(r.hour) + star + '</td>' +
+          '<td><b>' + Math.round(r.wind) + '</b> kn</td>' +
+          '<td>' + Math.round(r.gust) + ' kn</td>' +
+          '<td class="wdir">' + arrow + compass(r.dir) + '</td>' +
+          '<td>' + r.waveH.toFixed(1) + ' m</td>' +
+        '</tr>';
+      }).join("");
+      return '<div class="day-more" hidden>' +
+        '<table class="hourtbl"><thead><tr>' +
+          '<th>Hora</th><th>Viento</th><th>Racha</th><th>Dir.</th><th>Olas</th>' +
+        '</tr></thead><tbody>' + rows + '</tbody></table>' +
+        '<p class="hint">★ mejor hora · <b class="hl-wind">verde</b> windsurf · ' +
+        '<b class="hl-surf">azul</b> surf · flecha = hacia dónde sopla (Poniente O/SO · Levante E/SE)</p>' +
+      '</div>';
+    }
+
+    function render(summaries, spot) {
+      var todayIso = new Date().toISOString().slice(0, 10);
+      $days.innerHTML = "";
+      summaries.forEach(function (d) {
+        var v = verdict(d.ws, d.ss);
+        var el = document.createElement("article");
+        el.className = "day rec-" + v.key;
+        var camPart = (spot && spot.cam && d.date === todayIso) ? webcamMarkup(spot.cam, spot.name) : "";
+        el.innerHTML =
+          '<div class="day-head">' +
+            '<span class="day-date">' + dateLabel(d.date) + '</span>' +
+            '<span class="day-verdict">' + v.label + '</span>' +
+            '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9.5 12 15 18 9.5"></polyline></svg>' +
+          '</div>' +
+          '<div class="bars">' +
+            '<div class="metric wind">' +
+              '<div class="metric-top"><span>🌬️ Viento</span><span>' + Math.round(d.ws) + '/100</span></div>' +
+              '<div class="metric-val">' + fmtKn(d.windAvg) + ' <small>kn · racha ' + fmtKn(d.gustMax) + '</small></div>' +
+              '<div class="gauge"><i style="width:' + Math.round(d.ws) + '%"></i></div>' +
+            '</div>' +
+            '<div class="metric surf">' +
+              '<div class="metric-top"><span>🌊 Olas</span><span>' + Math.round(d.ss) + '/100</span></div>' +
+              '<div class="metric-val">' + d.waveAvg.toFixed(1) + ' <small>m · ' + Math.round(d.periodAvg) + ' s</small></div>' +
+              '<div class="gauge"><i style="width:' + Math.round(d.ss) + '%"></i></div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="window">Mejores horas ' +
+            '<span class="pill pill-wind">🌬️ ' + h(d.bestW.h) + '</span> ' +
+            '<span class="pill pill-surf">🌊 ' + h(d.bestS.h) + '</span></div>' +
+          camPart +
+          detailTable(d);
+        el.addEventListener("click", function () {
+          var more = el.querySelector(".day-more");
+          if (!more) return;
+          more.hidden = !more.hidden;
+          el.classList.toggle("open", !more.hidden);
+        });
+        $days.appendChild(el);
+      });
+      if (spot && spot.cam) wireWebcam(spot.cam);
+      $days.hidden = false;
+      $refresh.hidden = false;
+    }
+
+    function load() {
+      var spot = SPOTS.filter(function (s) { return s.id === current; })[0] || SPOTS[0];
+      $days.hidden = true; $refresh.hidden = true;
+      $status.className = "status";
+      $status.textContent = "Cargando previsión de " + spot.name + "…";
+      $status.hidden = false;
+      fetchSpot(spot).then(function (res) {
+        var summaries = groupByDay(res).map(summarize);
+        if (!summaries.length) throw new Error("sin datos");
+        $status.hidden = true;
+        render(summaries, spot);
+      }).catch(function (e) {
+        $status.className = "status error";
+        $status.textContent = "No se pudo cargar la previsión (" + e.message + "). Revisa la conexión y reintenta.";
+        $status.hidden = false;
+        $refresh.hidden = false;
+      });
+    }
+
+    function buildSpots() {
+      SPOTS.forEach(function (s) {
+        var b = document.createElement("button");
+        b.className = "spot-btn" + (s.id === current ? " active" : "");
+        b.textContent = s.name;
+        b.onclick = function () {
+          current = s.id; localStorage.setItem("spot", current);
+          Array.prototype.forEach.call($spots.children, function (c) { c.classList.remove("active"); });
+          b.classList.add("active");
+          load();
+        };
+        $spots.appendChild(b);
+      });
+    }
+
+    $refresh.onclick = load;
+    buildSpots();
+    load();
+  })();
+  </script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("sw.js").catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>

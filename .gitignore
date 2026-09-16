@@ -1,0 +1,8 @@
+# Sensible / local (no publicar)
+.env
+nas-stack/
+
+# Sistema operativo / basura
+Thumbs.db
+.DS_Store
+*.tmp
