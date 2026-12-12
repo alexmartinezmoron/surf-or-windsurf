@@ -3,132 +3,168 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0a2540" />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#052a47" media="(prefers-color-scheme: dark)" />
   <title>Spots Almería · Surf o Windsurf</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏄</text></svg>" />
+  <link rel="icon" type="image/svg+xml" href="logo.svg" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Spots Almería" />
   <style>
+    /* Identidad «Escuela»: blanco, azul marino y cian; títulos con letra de remate (slab). */
     :root {
-      --bg:#f3f6fb; --card:#fff; --ink:#0a2540; --muted:#5b6b82; --line:#e2e8f2;
-      --wind:#0f8a6b; --surf:#2264d1; --both:#7b3fe4; --none:#98a2b3;
-      --shadow:0 2px 10px rgba(10,37,64,.08);
+      --bg:#eef2f5; --card:#fff; --ink:#052f49; --navy:#084771; --cyan:#00aeef; --cyan-deep:#0e7fa8;
+      --muted:#557489; --line:#dfe7ec; --soft:#f3f6f8;
+      --wind:#ef3e36; --surf:#00a3e0; --both:#ffc400; --both-ink:#3a2a00; --none:#9aabb8;
+      --head:#fff; --head-ink:#084771; --accent:#084771;
+      --shadow:0 1px 2px rgb(8 71 113 / .06), 0 8px 24px -12px rgb(8 71 113 / .18);
+      --slab:Rockwell,"Roboto Slab","Zilla Slab","Clarendon","Bookman Old Style",Georgia,serif;
+      --sans:"Montserrat",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
     }
     @media (prefers-color-scheme: dark) {
-      :root { --bg:#0a1420; --card:#12202f; --ink:#e8eef7; --muted:#9fb0c4;
-        --line:#22344a; --shadow:0 2px 12px rgba(0,0,0,.35); }
+      :root { --bg:#04223a; --card:#073152; --ink:#eaf4fb; --navy:#cfe6f5; --muted:#93b3c8; --line:#11466e; --soft:#063a5e;
+        --wind:#ff5a50; --surf:#22c0f5; --none:#6f8ea4;
+        --head:#052a47; --head-ink:#fff; --accent:#00aeef;
+        --shadow:0 1px 2px rgba(0,0,0,.3), 0 10px 26px -14px rgba(0,0,0,.7); }
     }
     * { box-sizing:border-box; }
+    .marca span, .parte h2, .day-date, .metric-val, .webcam__txt b { font-variant-numeric:lining-nums; }
     html,body { margin:0; }
     body { background:var(--bg); color:var(--ink); -webkit-font-smoothing:antialiased;
-      font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-      padding-bottom:env(safe-area-inset-bottom); }
+      font:16px/1.5 var(--sans); padding-bottom:env(safe-area-inset-bottom); }
     .wrap { width:100%; max-width:720px; margin:0 auto; padding:0 16px; }
-    .topbar { background:linear-gradient(135deg,#0a2540,#114e8a); color:#fff;
-      padding:calc(16px + env(safe-area-inset-top)) 0 16px; }
-    .topbar h1 { margin:0; font-size:1.4rem; }
-    .topbar .sub { margin:3px 0 0; opacity:.85; font-size:.92rem; }
+
+    /* Cabecera blanca, como la de la escuela */
+    .topbar { background:var(--head); color:var(--head-ink); border-bottom:1px solid var(--line);
+      padding:calc(12px + env(safe-area-inset-top)) 0 12px; position:sticky; top:0; z-index:5; }
+    .topbar h1 { margin:0; }
+    .marca { display:flex; align-items:center; gap:11px; }
+    .marca img { width:42px; height:42px; border-radius:10px; flex:none; }
+    .marca span { font-family:var(--slab); font-weight:700; font-size:1.42rem; line-height:1; letter-spacing:-.01em; }
+    .marca small { display:block; font-family:var(--sans); font-weight:700; font-size:.58rem; letter-spacing:.42em;
+      color:var(--cyan); margin-top:5px; }
+
+    /* Título del parte */
+    .parte { margin:18px 0 2px; }
+    .kick { display:block; font-size:.66rem; font-weight:700; letter-spacing:.22em; text-transform:uppercase; color:var(--cyan-deep); }
+    @media (prefers-color-scheme: dark) { .kick { color:var(--cyan); } }
+    .parte h2 { margin:2px 0 0; font-family:var(--slab); font-weight:700; font-size:2rem; line-height:1.1; color:var(--navy); }
+
+    .ic-vela { width:1em; height:1em; vertical-align:-.12em; }
     .spots { display:flex; flex-wrap:nowrap; gap:8px; overflow-x:auto; overflow-y:hidden;
-      padding:14px 4px 8px; margin:0 -4px; -webkit-overflow-scrolling:touch;
+      padding:12px 4px 8px; margin:0 -4px; -webkit-overflow-scrolling:touch;
       scroll-snap-type:x proximity; overscroll-behavior-x:contain; touch-action:pan-x; }
     .spots::-webkit-scrollbar { height:0; display:none; }
     .spot-btn { flex:0 0 auto; scroll-snap-align:start; border:1px solid var(--line);
-      background:var(--card); color:var(--ink); padding:8px 14px; border-radius:999px;
-      font-size:.9rem; font-weight:600; cursor:pointer; white-space:nowrap; touch-action:manipulation; }
-    .spot-btn.active { background:#114e8a; color:#fff; border-color:#114e8a; }
-    .legend { display:flex; flex-wrap:wrap; gap:8px 18px; margin:8px 0 10px;
-      font-size:.78rem; color:var(--muted); }
-    .dot { display:inline-block; width:10px; height:10px; border-radius:50%;
-      margin-right:5px; vertical-align:middle; }
+      background:var(--card); color:var(--navy); padding:8px 14px; border-radius:6px;
+      font-family:var(--sans); font-size:.88rem; font-weight:600; cursor:pointer; white-space:nowrap; touch-action:manipulation; }
+    .spot-btn.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+    @media (prefers-color-scheme: dark) { .spot-btn.active { color:#04223a; } }
+    .legend { display:flex; flex-wrap:wrap; gap:6px 18px; margin:6px 0 12px; font-size:.76rem; color:var(--muted); }
+    .dot { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:6px; vertical-align:-1px; }
     .dot-wind { background:var(--wind); } .dot-surf { background:var(--surf); }
     .status { padding:28px 4px; text-align:center; color:var(--muted); }
     .status.error { color:#d64545; }
+
+    /* Tarjetas de día */
     .days { display:grid; gap:12px; margin-top:4px; }
-    .day { background:var(--card); border:1px solid var(--line); border-left:5px solid var(--none);
-      border-radius:14px; padding:14px 16px; box-shadow:var(--shadow); cursor:pointer; }
-    .day.rec-windsurf { border-left-color:var(--wind); }
-    .day.rec-surf { border-left-color:var(--surf); }
-    .day.rec-both { border-left-color:var(--both); }
-    .day-head { display:flex; align-items:baseline; justify-content:space-between; gap:10px; }
-    .day-date { font-weight:700; font-size:1.05rem; text-transform:capitalize; }
-    .day-verdict { font-size:.76rem; font-weight:700; padding:3px 10px; border-radius:999px;
-      color:#fff; background:var(--none); white-space:nowrap; }
+    .day { background:var(--card); border-radius:8px; border-top:4px solid var(--none);
+      padding:14px 16px; box-shadow:var(--shadow); cursor:pointer; }
+    .day.rec-windsurf { border-top-color:var(--wind); }
+    .day.rec-surf { border-top-color:var(--surf); }
+    .day.rec-both { border-top-color:var(--both); }
+    .day-head { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+    .day-date { font-family:var(--slab); font-weight:700; font-size:1.15rem; color:var(--navy); line-height:1.2; }
+    .day-date::first-letter { text-transform:uppercase; }
+    .day-verdict { font-size:.72rem; font-weight:700; padding:4px 10px; border-radius:6px;
+      color:#fff; background:var(--none); white-space:nowrap; margin-left:auto; }
     .rec-windsurf .day-verdict { background:var(--wind); }
     .rec-surf .day-verdict { background:var(--surf); }
-    .rec-both .day-verdict { background:var(--both); }
-    .bars { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
-    .metric { background:rgba(127,127,127,.06); border-radius:10px; padding:10px; }
+    .rec-both .day-verdict { background:var(--both); color:var(--both-ink); }
+    .bars { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
+    .metric { background:var(--soft); border-radius:6px; padding:10px 11px; }
     .metric-top { display:flex; justify-content:space-between; align-items:baseline;
-      font-size:.78rem; color:var(--muted); }
-    .metric-val { font-size:1.12rem; font-weight:700; margin-top:2px; }
-    .metric-val small { font-weight:500; font-size:.72rem; color:var(--muted); }
-    .gauge { height:6px; border-radius:4px; background:var(--line); margin-top:8px; overflow:hidden; }
-    .gauge > i { display:block; height:100%; border-radius:4px; }
+      font-size:.62rem; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
+    .metric.wind .metric-top .ic-vela { color:var(--wind); }
+    .metric-val { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 5px; margin-top:3px;
+      font-family:var(--slab); font-weight:700; font-size:1.45rem; line-height:1.15; color:var(--navy); }
+    .metric-val small { font-family:var(--sans); font-weight:500; font-size:.7rem; color:var(--muted); }
+    .vtipo { margin-left:auto; align-self:center; font-family:var(--sans); font-size:.66rem; font-weight:700;
+      padding:2px 8px; border-radius:4px; color:var(--muted); background:rgba(85,116,137,.14); white-space:nowrap; }
+    .vtipo-lev { color:var(--navy); background:rgba(8,71,113,.1); }
+    .vtipo-pon { color:var(--cyan-deep); background:rgba(0,174,239,.13); }
+    @media (prefers-color-scheme: dark) {
+      .vtipo-lev { color:#cfe6f5; background:rgba(207,230,245,.12); } .vtipo-pon { color:#7fdcff; }
+    }
+    .gauge { height:5px; border-radius:3px; background:var(--line); margin-top:8px; overflow:hidden; }
+    .gauge > i { display:block; height:100%; border-radius:3px; }
     .metric.wind .gauge > i { background:var(--wind); }
     .metric.surf .gauge > i { background:var(--surf); }
-    .window { margin-top:10px; font-size:.82rem; color:var(--muted); }
+    .window { margin-top:12px; font-size:.78rem; color:var(--muted); }
     .window strong { color:var(--ink); }
-    .pill { display:inline-block; padding:2px 9px; border-radius:999px; color:#fff;
-      font-weight:700; font-size:.78rem; }
+    .pill { display:inline-block; padding:3px 9px; border-radius:5px; color:#fff; font-weight:700; font-size:.78rem; }
     .pill-wind { background:var(--wind); } .pill-surf { background:var(--surf); }
-    .chev { width:26px; height:26px; flex:0 0 auto; align-self:center; color:var(--muted);
-      transition:transform .18s ease; }
-    .day.open .chev { transform:rotate(180deg); }
+    .chev { width:24px; height:24px; flex:0 0 auto; align-self:center; color:var(--muted); transition:transform .18s ease; }
+    .day.open .chev { transform:rotate(180deg); color:var(--cyan-deep); }
+
     .day-more { margin-top:12px; border-top:1px solid var(--line); padding-top:8px; }
-    .hourtbl { width:100%; border-collapse:collapse; font-size:.8rem; }
-    .hourtbl th { text-align:left; color:var(--muted); font-weight:600; padding:5px 4px; }
+    .hourtbl { width:100%; border-collapse:collapse; font-size:.8rem; font-variant-numeric:tabular-nums; }
+    .hourtbl th { text-align:left; color:var(--muted); font-weight:700; font-size:.62rem; letter-spacing:.12em;
+      text-transform:uppercase; padding:6px 4px; }
     .hourtbl td { padding:6px 4px; border-top:1px solid var(--line); white-space:nowrap; }
-    .wdir .arrow { display:inline-block; margin-right:3px; color:var(--wind); font-weight:700; }
-    .hourtbl tr.good-wind td { background:rgba(15,138,107,.14); }
-    .hourtbl tr.good-surf td { background:rgba(34,100,209,.14); }
-    .hourtbl tr.good-both td { background:rgba(123,63,228,.16); }
+    .wdir .arrow { display:inline-block; margin-right:3px; color:var(--cyan-deep); font-weight:700; }
+    .hourtbl tr.good-wind td { background:rgba(239,62,54,.1); }
+    .hourtbl tr.good-surf td { background:rgba(0,163,224,.12); }
+    .hourtbl tr.good-both td { background:rgba(255,196,0,.2); }
     .hourtbl tr.good-wind td:first-child { box-shadow:inset 3px 0 0 var(--wind); }
     .hourtbl tr.good-surf td:first-child { box-shadow:inset 3px 0 0 var(--surf); }
     .hourtbl tr.good-both td:first-child { box-shadow:inset 3px 0 0 var(--both); }
     .hint { font-size:.7rem; color:var(--muted); margin:8px 0 0; }
-    .hint .hl-wind { color:var(--wind); } .hint .hl-surf { color:var(--surf); }
+    .hint .hl-wind { color:var(--wind); } .hint .hl-surf { color:var(--surf); } .hint .hl-both { color:#b58a00; }
     .star-wind { color:var(--wind); font-weight:700; }
     .star-surf { color:var(--surf); font-weight:700; }
-    .refresh { display:block; width:100%; margin:18px 0 6px; padding:12px; background:var(--card);
-      color:var(--ink); border:1px solid var(--line); border-radius:12px; font-size:.95rem;
-      font-weight:600; cursor:pointer; }
+
+    .refresh { display:block; width:100%; margin:18px 0 6px; padding:13px; background:var(--accent); color:#fff;
+      border:0; border-radius:6px; font-family:var(--sans); font-size:.92rem; font-weight:700; cursor:pointer;
+      box-shadow:var(--shadow); }
+    @media (prefers-color-scheme: dark) { .refresh { color:#04223a; } }
     .refresh:active { transform:scale(.99); }
     .credit { text-align:center; font-size:.72rem; color:var(--muted); margin:14px 0 24px; }
     .credit a { color:inherit; }
+
     .webcam { display:flex; align-items:center; gap:11px; margin:12px 0 0; padding:8px 10px;
-      background:rgba(127,127,127,.06); border-radius:10px;
-      color:var(--ink); text-decoration:none; transition:transform .12s ease; }
+      background:var(--soft); border-radius:6px; color:var(--ink); text-decoration:none; transition:transform .12s ease; }
     .webcam:active { transform:scale(.995); }
     .webcam__thumb { position:relative; flex:0 0 auto; width:62px; height:38px;
-      border-radius:8px; overflow:hidden; background:#0a1420; }
+      border-radius:4px; overflow:hidden; background:#04223a; }
     .webcam__thumb img { width:100%; height:100%; object-fit:cover; display:block; }
     .webcam__live { position:absolute; top:4px; left:4px; width:7px; height:7px; border-radius:50%;
       background:#ff4d4f; box-shadow:0 0 0 2px rgba(0,0,0,.4); animation:cam-pulse 1.8s infinite; }
     @keyframes cam-pulse { 0%{box-shadow:0 0 0 0 rgba(255,77,79,.6)}
       70%{box-shadow:0 0 0 6px rgba(255,77,79,0)} 100%{box-shadow:0 0 0 0 rgba(255,77,79,0)} }
     .webcam__txt { flex:1 1 auto; min-width:0; display:flex; flex-direction:column; line-height:1.25; }
-    .webcam__txt b { font-size:.9rem; font-weight:700; }
-    .webcam__txt small { font-size:.74rem; color:var(--muted); }
-    .webcam__arrow { flex:0 0 auto; color:var(--muted); font-size:1rem; }
+    .webcam__txt b { font-family:var(--slab); font-size:.95rem; font-weight:700; color:var(--navy); }
+    .webcam__txt small { font-size:.72rem; color:var(--muted); }
+    .webcam__arrow { flex:0 0 auto; color:var(--cyan-deep); font-size:1rem; font-weight:700; }
+    @media (prefers-reduced-motion: reduce) { .webcam__live { animation:none; } }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="wrap">
-      <h1>🏄 Spots Almería</h1>
-      <p class="sub">¿Hoy toca <strong>surf</strong> o <strong>windsurf</strong>?</p>
+      <h1 class="marca"><img src="logo.svg" alt="" width="42" height="42" /><span>Spots Almería<small>SURF · WINDSURF</small></span></h1>
     </div>
   </header>
 
   <main class="wrap">
+    <div class="parte"><span class="kick">Parte de la semana</span><h2 id="spot-nombre">Almerimar</h2></div>
     <div class="spots" id="spots"></div>
     <div class="legend">
-      <span><i class="dot dot-wind"></i> Windsurf = viento fuerte</span>
-      <span><i class="dot dot-surf"></i> Surf = olas + poco viento</span>
+      <span><i class="dot dot-wind"></i> Windsurf: mejor con viento fuerte</span>
+      <span><i class="dot dot-surf"></i> Surf: mejor con olas y poco viento</span>
     </div>
     <div id="status" class="status">Cargando previsión…</div>
     <section id="days" class="days" hidden></section>
@@ -191,6 +227,8 @@
     var current = localStorage.getItem("spot") || SPOTS[0].id;
 
     function fmtKn(v) { return Math.round(v); }
+    // Icono de vela de windsurf (sustituye al emoji 🌬️, que en Windows se ve como un dibujo raro).
+    var VELA = '<svg class="ic-vela" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.4 2c3.4 4.2 5.4 8.8 5.6 15.6H9.8C9 12 9.5 6.9 11.4 2z" fill="currentColor"/><path d="M11.4 2C9.5 6.9 9 12 9.8 17.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M4 21c2.6-1.6 5.2-1.6 8 0s5.4 1.6 8 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
     function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 
     // Puntuaciones 0-100
@@ -212,7 +250,7 @@
     function verdict(ws, ss) {
       var okW = ws >= 55, okS = ss >= 55;
       if (okW && okS) return { key: "both", label: "Surf y windsurf" };
-      if (ws >= ss && okW) return { key: "windsurf", label: "Windsurf 🌬️" };
+      if (ws >= ss && okW) return { key: "windsurf", label: "Windsurf " + VELA };
       if (okS) return { key: "surf", label: "Surf 🌊" };
       if (ws > ss && ws >= 35) return { key: "windsurf", label: "Windsurf flojo" };
       if (ss >= 35) return { key: "surf", label: "Surf flojo" };
@@ -254,10 +292,13 @@
     }
 
     function summarize(day) {
-      var n = day.rows.length, wSum = 0, gMax = 0, hSum = 0, pSum = 0;
+      var n = day.rows.length, wSum = 0, gMax = 0, hSum = 0, pSum = 0, vx = 0, vy = 0, pesoSum = 0;
       var bestW = null, bestS = null;
       day.rows.forEach(function (r) {
         wSum += r.wind; if (r.gust > gMax) gMax = r.gust;
+        var rad = r.dir * Math.PI / 180;
+        var peso = r.wind * r.wind; // pesa más el viento fuerte que la brisa floja
+        vx += Math.sin(rad) * peso; vy += Math.cos(rad) * peso; pesoSum += peso;
         hSum += r.waveH; pSum += r.period;
         var ws = windsurfScore(r.wind);
         var ss = surfScore(r.waveH, r.period, r.wind);
@@ -269,7 +310,8 @@
         date: day.date,
         windAvg: windAvg, gustMax: gMax, waveAvg: waveAvg, periodAvg: periodAvg,
         ws: windsurfScore(windAvg), ss: surfScore(waveAvg, periodAvg, windAvg),
-        bestW: bestW, bestS: bestS, rows: day.rows
+        bestW: bestW, bestS: bestS, rows: day.rows,
+        tipo: tipoViento(vx, vy, pesoSum)
       };
     }
 
@@ -284,6 +326,18 @@
     }
 
     function h(hr) { return (hr < 10 ? "0" + hr : hr) + ":00"; }
+
+    // Tipo de viento dominante del día. Open-Meteo da la dirección DE DONDE viene.
+    // Levante: del este (NE-SE) · Poniente: del oeste (SO-NO). Se pondera por la velocidad al cuadrado.
+    function tipoViento(vx, vy, pesoSum) {
+      var fuerza = Math.sqrt(vx * vx + vy * vy);
+      if (!pesoSum || fuerza / pesoSum < 0.3) return { key: "var", label: "Variable" };
+      var deg = (Math.atan2(vx, vy) * 180 / Math.PI + 360) % 360;
+      if (deg >= 30 && deg <= 160) return { key: "lev", label: "Levante" };
+      if (deg >= 200 && deg <= 330) return { key: "pon", label: "Poniente" };
+      if (deg > 160 && deg < 200) return { key: "sur", label: "Viento del sur" };
+      return { key: "norte", label: "Viento del norte" };
+    }
 
     function compass(deg) {
       var dirs = ["N", "NE", "E", "SE", "S", "SO", "O", "NO"];
@@ -314,8 +368,8 @@
         '<table class="hourtbl"><thead><tr>' +
           '<th>Hora</th><th>Viento</th><th>Racha</th><th>Dir.</th><th>Olas</th>' +
         '</tr></thead><tbody>' + rows + '</tbody></table>' +
-        '<p class="hint">★ mejor hora · <b class="hl-wind">verde</b> windsurf · ' +
-        '<b class="hl-surf">azul</b> surf · flecha = hacia dónde sopla (Poniente O/SO · Levante E/SE)</p>' +
+        '<p class="hint">★ mejor hora · <b class="hl-wind">rojo</b> windsurf · ' +
+        '<b class="hl-surf">azul</b> surf · <b class="hl-both">amarillo</b> los dos · flecha = hacia dónde sopla (Poniente O/SO · Levante E/SE)</p>' +
       '</div>';
     }
 
@@ -335,8 +389,9 @@
           '</div>' +
           '<div class="bars">' +
             '<div class="metric wind">' +
-              '<div class="metric-top"><span>🌬️ Viento</span><span>' + Math.round(d.ws) + '/100</span></div>' +
-              '<div class="metric-val">' + fmtKn(d.windAvg) + ' <small>kn · racha ' + fmtKn(d.gustMax) + '</small></div>' +
+              '<div class="metric-top"><span>' + VELA + ' Viento</span><span>' + Math.round(d.ws) + '/100</span></div>' +
+              '<div class="metric-val">' + fmtKn(d.windAvg) + ' <small>kn · racha ' + fmtKn(d.gustMax) + '</small>' +
+                '<span class="vtipo vtipo-' + d.tipo.key + '">' + d.tipo.label + '</span></div>' +
               '<div class="gauge"><i style="width:' + Math.round(d.ws) + '%"></i></div>' +
             '</div>' +
             '<div class="metric surf">' +
@@ -346,7 +401,7 @@
             '</div>' +
           '</div>' +
           '<div class="window">Mejores horas ' +
-            '<span class="pill pill-wind">🌬️ ' + h(d.bestW.h) + '</span> ' +
+            '<span class="pill pill-wind">' + VELA + ' ' + h(d.bestW.h) + '</span> ' +
             '<span class="pill pill-surf">🌊 ' + h(d.bestS.h) + '</span></div>' +
           camPart +
           detailTable(d);
@@ -368,6 +423,7 @@
       $days.hidden = true; $refresh.hidden = true;
       $status.className = "status";
       $status.textContent = "Cargando previsión de " + spot.name + "…";
+      document.getElementById("spot-nombre").textContent = spot.name;
       $status.hidden = false;
       fetchSpot(spot).then(function (res) {
         var summaries = groupByDay(res).map(summarize);

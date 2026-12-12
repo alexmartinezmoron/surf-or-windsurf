@@ -1,8 +1,9 @@
 /* Service worker · Spots Almería */
-var CACHE = "spots-almeria-v1";
+var CACHE = "spots-almeria-v2";
 var SHELL = [
   "./index.html",
   "./manifest.webmanifest",
+  "./logo.svg",
   "./icon-192.png",
   "./icon-512.png",
   "./icon-512-maskable.png",
